@@ -10,7 +10,7 @@ http:
     type: json
     data: |-
       {
-        "question": "Tell me about Ashish's projects."
+        "question": "Tell me about ashish?"
       }
   auth: inherit
 
