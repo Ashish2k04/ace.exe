@@ -44,19 +44,19 @@ const profileSchema = new mongoose.Schema<IProfile>({
    socialLinks: {
     github: {
         type: String,
-        default: ""
+        default: "https://github.com/Ashish2k04"
     },
     linkedin: {
         type: String,
-        default: ""
+        default: "https://linkedin.com/in/ashish2k04"
     },
     instagram: {
         type: String,
-        default: ""
+        default: "https://www.instagram.com/ashish_tiwari_2k4/"
     },
     twitter: {
         type: String,
-        default: ""
+        default: "https://x.com/alienx_js"
     }
 }
 });
