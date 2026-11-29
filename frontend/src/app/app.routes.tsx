@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { createBrowserRouter, Navigate } from "react-router";
 import SpaceLoader from "../components/ui/SpaceLoader";
+import ProtectedRoute from "../features/auth/components/ProtectedRoute";
 
 const Login = lazy(() => import("../features/auth/pages/Login"));
 const LandingPage = lazy(() => import("../features/landing/pages/LandingPage"));
@@ -36,7 +37,11 @@ export const AppRoutes = createBrowserRouter([
   },
   {
     path: "/admin/dashboard",
-    element: withSuspense(<AdminDashboard />),
+    element: (
+      <ProtectedRoute>
+        {withSuspense(<AdminDashboard />)}
+      </ProtectedRoute>
+    ),
   },
   {
     path: "/admin",
