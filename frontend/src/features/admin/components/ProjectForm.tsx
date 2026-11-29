@@ -3,8 +3,12 @@ import { Upload, Trash2 } from 'lucide-react';
 import ImagePreview from './ImagePreview';
 import type { Project } from '../../projects/data/projects';
 
+export interface AddProjectPayload extends Omit<Project, 'id'> {
+  screenshotFile?: File | null;
+}
+
 interface ProjectFormProps {
-  onAddProject: (project: Omit<Project, 'id'>) => Promise<void> | void;
+  onAddProject: (project: AddProjectPayload) => Promise<void> | void;
 }
 
 const SUPPORTED_IMAGE_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/svg+xml'];
@@ -130,6 +134,10 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({ onAddProject }) => {
       newErrors.description = 'Description must be at least 10 characters';
     }
 
+    if (!screenshotFile) {
+      newErrors.screenshot = 'Project thumbnail image is required';
+    }
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -150,6 +158,7 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({ onAddProject }) => {
         imageUrl: screenshotPreview || 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=800&q=80',
         liveUrl: liveUrl.trim() || undefined,
         githubUrl: githubUrl.trim() || undefined,
+        screenshotFile,
       });
 
       // Reset form
