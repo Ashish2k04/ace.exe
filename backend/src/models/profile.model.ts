@@ -7,6 +7,12 @@ interface IProfile {
     about: string;
     resume?: string;
     resumeFileId? : string;
+    socialLinks: {
+        github: string;
+        linkedin: string;
+        instagram: string;
+        twitter: string;
+    };
 }
 
 const profileSchema = new mongoose.Schema<IProfile>({
@@ -34,7 +40,25 @@ const profileSchema = new mongoose.Schema<IProfile>({
     resumeFileId: {
       type: String,
       trim: true
-   }
+   },
+   socialLinks: {
+    github: {
+        type: String,
+        default: ""
+    },
+    linkedin: {
+        type: String,
+        default: ""
+    },
+    instagram: {
+        type: String,
+        default: ""
+    },
+    twitter: {
+        type: String,
+        default: ""
+    }
+}
 });
 
 const Profile = mongoose.model<IProfile>("Profile", profileSchema);
