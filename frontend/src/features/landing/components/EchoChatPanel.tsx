@@ -16,6 +16,23 @@ const SUGGESTIONS = [
   'What are Ashish\'s technical skills?',
 ];
 
+const ECHO_STORAGE_KEY = 'echo_chat_messages';
+
+const loadSavedMessages = (): Message[] => {
+  try {
+    const saved = sessionStorage.getItem(ECHO_STORAGE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed)) {
+        return parsed;
+      }
+    }
+  } catch (err) {
+    console.error('Failed to load Echo chat messages from sessionStorage:', err);
+  }
+  return [];
+};
+
 const ensureClickableUrls = (content: string): string => {
   // Prepend https:// to bare domain links (e.g., steamcommunity.com/id/...) if not already preceded by http:// or https://
   return content.replace(
@@ -36,7 +53,7 @@ interface EchoChatPanelProps {
 const EchoChatPanel: React.FC<EchoChatPanelProps> = ({ theme, isOpen, onClose }) => {
   const isDark = theme === 'dark';
   const { handleEcho } = useEcho();
-  const [messages, setMessages] = useState<Message[]>([]);
+  const [messages, setMessages] = useState<Message[]>(loadSavedMessages);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -94,8 +111,25 @@ const EchoChatPanel: React.FC<EchoChatPanelProps> = ({ theme, isOpen, onClose })
   const aiBubbleBorder = isDark ? 'border-white/10' : 'border-black/10';
 
   useEffect(() => {
+    try {
+      sessionStorage.setItem(ECHO_STORAGE_KEY, JSON.stringify(messages));
+    } catch (err) {
+      console.error('Failed to save Echo chat messages to sessionStorage:', err);
+    }
+  }, [messages]);
+
+  useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isLoading]);
+
+  useEffect(() => {
+    if (isOpen) {
+      const timer = setTimeout(() => {
+        messagesEndRef.current?.scrollIntoView({ behavior: 'auto' });
+      }, 50);
+      return () => clearTimeout(timer);
+    }
+  }, [isOpen]);
 
   const addMessage = (text: string, sender: 'user' | 'ai') => {
     setMessages((prev) => [
