@@ -12,6 +12,7 @@ import ProfileImageSection from '../components/ProfileImageSection';
 import AboutEditor from '../components/AboutEditor';
 import SkillsManager from '../components/SkillsManager';
 import ResumeManager from '../components/ResumeManager';
+import AccountSecuritySection from '../components/AccountSecuritySection';
 import SocialLinksManager, { type SocialLinks } from '../components/SocialLinksManager';
 import ProjectForm from '../components/ProjectForm';
 import ProjectList from '../components/ProjectList';
@@ -100,6 +101,14 @@ export const AdminDashboard: React.FC = () => {
 
   const handleUpdateResume = async (file: File) => {
     addToast(`Resume "${file.name}" validated and updated.`, 'success');
+  };
+
+  const handleUpdatePassword = async () => {
+    addToast('Password updated successfully locally.', 'success');
+  };
+
+  const handleUpdateEmail = async (newEmail: string) => {
+    addToast(`Email updated to "${newEmail}" locally.`, 'success');
   };
 
   const handleUpdateSocialLinks = async (updatedLinks: SocialLinks) => {
@@ -210,13 +219,20 @@ export const AdminDashboard: React.FC = () => {
           {/* Section E: Resume Management */}
           <ResumeManager onUpdate={handleUpdateResume} />
 
-          {/* Section F: Social Media Links Management */}
+          {/* Section F: Account Credentials Management */}
+          <AccountSecuritySection
+            currentEmail={user?.email}
+            onUpdatePassword={handleUpdatePassword}
+            onUpdateEmail={handleUpdateEmail}
+          />
+
+          {/* Section G: Social Media Links Management */}
           <SocialLinksManager
             currentLinks={socialLinks}
             onUpdate={handleUpdateSocialLinks}
           />
 
-          {/* Section G: Project Management (Add Form + All Projects List) */}
+          {/* Section H: Project Management (Add Form + All Projects List) */}
           <section
             aria-label="Project Management"
             className="w-full rounded-2xl sm:rounded-3xl border border-white/20 bg-transparent p-5 sm:p-7 transition-colors hover:border-white/30 space-y-6"
