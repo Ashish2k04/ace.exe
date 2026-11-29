@@ -2,6 +2,7 @@ import React, { useRef, useEffect, useState } from 'react';
 
 interface SkillsMarqueeProps {
   theme: 'dark' | 'light';
+  skills?: string[];
   className?: string;
 }
 
@@ -28,6 +29,7 @@ const SKILLS = [
 
 export const SkillsMarquee: React.FC<SkillsMarqueeProps> = ({
   theme,
+  skills,
   className = '',
 }) => {
   const isDark = theme === 'dark';
@@ -42,7 +44,8 @@ export const SkillsMarquee: React.FC<SkillsMarqueeProps> = ({
   const [isPaused, setIsPaused] = useState(false);
 
   // Triple skills list for seamless infinite loop
-  const displaySkills = [...SKILLS, ...SKILLS, ...SKILLS];
+  const activeSkills = skills && skills.length > 0 ? skills : SKILLS;
+  const displaySkills = [...activeSkills, ...activeSkills, ...activeSkills];
 
   useEffect(() => {
     const container = containerRef.current;
