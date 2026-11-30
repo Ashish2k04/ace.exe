@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router';
 import { LogOut, ArrowLeft, Shield } from 'lucide-react';
@@ -14,8 +15,12 @@ import AboutEditor from '../components/AboutEditor';
 import SkillsManager from '../components/SkillsManager';
 import ResumeManager from '../components/ResumeManager';
 import AccountSecuritySection from '../components/AccountSecuritySection';
-import SocialLinksManager, { type SocialLinks } from '../components/SocialLinksManager';
-import ProjectForm, { type AddProjectPayload } from '../components/ProjectForm';
+import SocialLinksManager, {
+  type SocialLinks,
+} from '../components/SocialLinksManager';
+import ProjectForm, {
+  type AddProjectPayload,
+} from '../components/ProjectForm';
 import ProjectList from '../components/ProjectList';
 import ConfirmDialog from '../components/ConfirmDialog';
 import Toast, { type ToastMessage } from '../components/Toast';
@@ -23,6 +28,7 @@ import Toast, { type ToastMessage } from '../components/Toast';
 export const AdminDashboard: React.FC = () => {
   const navigate = useNavigate();
   const { user, handleLogout } = useAuth();
+
   const {
     profile,
     skills,
@@ -37,16 +43,9 @@ export const AdminDashboard: React.FC = () => {
     handleDeleteProject,
     handleUpdateEmail,
     handleResetPassword,
+    handleUpdateSocialLinks,
     handleLogout: adminLogout,
   } = useAdmin();
-
-  // Social links state (stored locally)
-  const [socialLinks, setSocialLinks] = useState<SocialLinks>({
-    linkedin: 'https://linkedin.com/in/ashish2k04',
-    instagram: 'https://www.instagram.com/alienx.js/',
-    github: 'https://github.com/Ashish2k04',
-    x: 'https://x.com/alienx_js',
-  });
 
   // Protect route if user becomes null
   React.useEffect(() => {
@@ -58,8 +57,14 @@ export const AdminDashboard: React.FC = () => {
   // Toast notification management
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
-  const addToast = (message: string, type: 'success' | 'error' | 'info' = 'success') => {
-    const id = `${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
+  const addToast = (
+    message: string,
+    type: 'success' | 'error' | 'info' = 'success'
+  ) => {
+    const id = `${Date.now()}-${Math.random()
+      .toString(36)
+      .substring(2, 9)}`;
+
     setToasts((prev) => [...prev, { id, message, type }]);
 
     // Auto-dismiss after 3.5s
@@ -85,7 +90,11 @@ export const AdminDashboard: React.FC = () => {
       await handleUpdateName(newName);
       addToast(`Profile name updated to "${newName}".`, 'success');
     } catch (err: any) {
-      addToast(err?.response?.data?.message || 'Failed to update profile name.', 'error');
+      addToast(
+        err?.response?.data?.message ||
+          'Failed to update profile name.',
+        'error'
+      );
       throw err;
     }
   };
@@ -95,7 +104,11 @@ export const AdminDashboard: React.FC = () => {
       await handleUpdateProfileImage(file);
       addToast('Profile picture updated successfully.', 'success');
     } catch (err: any) {
-      addToast(err?.response?.data?.message || 'Failed to update profile picture.', 'error');
+      addToast(
+        err?.response?.data?.message ||
+          'Failed to update profile picture.',
+        'error'
+      );
       throw err;
     }
   };
@@ -105,7 +118,11 @@ export const AdminDashboard: React.FC = () => {
       await handleUpdateAbout(newAbout);
       addToast('About description saved successfully.', 'success');
     } catch (err: any) {
-      addToast(err?.response?.data?.message || 'Failed to save about description.', 'error');
+      addToast(
+        err?.response?.data?.message ||
+          'Failed to save about description.',
+        'error'
+      );
       throw err;
     }
   };
@@ -115,7 +132,10 @@ export const AdminDashboard: React.FC = () => {
       await handleCreateSkill(newSkill);
       addToast(`Skill "${newSkill}" added successfully.`, 'success');
     } catch (err: any) {
-      addToast(err?.response?.data?.message || 'Failed to add skill.', 'error');
+      addToast(
+        err?.response?.data?.message || 'Failed to add skill.',
+        'error'
+      );
       throw err;
     }
   };
@@ -126,20 +146,33 @@ export const AdminDashboard: React.FC = () => {
     try {
       if (deleteTarget.type === 'skill') {
         const targetSkill = skills.find(
-          (s) => s.name.toUpperCase() === deleteTarget.name.toUpperCase()
+          (s) =>
+            s.name.toUpperCase() ===
+            deleteTarget.name.toUpperCase()
         );
+
         if (targetSkill) {
           await handleDeleteSkill(targetSkill._id);
-          addToast(`Skill "${deleteTarget.name}" deleted.`, 'info');
+          addToast(
+            `Skill "${deleteTarget.name}" deleted.`,
+            'info'
+          );
         } else {
           addToast('Skill not found.', 'error');
         }
       } else if (deleteTarget.type === 'project') {
         await handleDeleteProject(deleteTarget.project.id);
-        addToast(`Project "${deleteTarget.project.title}" deleted.`, 'info');
+        addToast(
+          `Project "${deleteTarget.project.title}" deleted.`,
+          'info'
+        );
       }
     } catch (err: any) {
-      addToast(err?.response?.data?.message || 'Failed to delete item.', 'error');
+      addToast(
+        err?.response?.data?.message ||
+          'Failed to delete item.',
+        'error'
+      );
     } finally {
       setDeleteTarget(null);
     }
@@ -148,9 +181,16 @@ export const AdminDashboard: React.FC = () => {
   const handleUpdateResumeSubmit = async (file: File) => {
     try {
       await handleUpdateResume(file);
-      addToast(`Resume "${file.name}" uploaded successfully.`, 'success');
+      addToast(
+        `Resume "${file.name}" uploaded successfully.`,
+        'success'
+      );
     } catch (err: any) {
-      addToast(err?.response?.data?.message || 'Failed to upload resume.', 'error');
+      addToast(
+        err?.response?.data?.message ||
+          'Failed to upload resume.',
+        'error'
+      );
       throw err;
     }
   };
@@ -166,7 +206,11 @@ export const AdminDashboard: React.FC = () => {
       await handleResetPassword(oldPassword, newPassword);
       addToast('Password updated successfully.', 'success');
     } catch (err: any) {
-      addToast(err?.response?.data?.message || 'Failed to update password.', 'error');
+      addToast(
+        err?.response?.data?.message ||
+          'Failed to update password.',
+        'error'
+      );
       throw err;
     }
   };
@@ -174,34 +218,70 @@ export const AdminDashboard: React.FC = () => {
   const handleUpdateEmailSubmit = async (newEmail: string) => {
     try {
       await handleUpdateEmail(newEmail);
-      addToast(`Email updated to "${newEmail}" successfully.`, 'success');
+      addToast(
+        `Email updated to "${newEmail}" successfully.`,
+        'success'
+      );
     } catch (err: any) {
-      addToast(err?.response?.data?.message || 'Failed to update email.', 'error');
+      addToast(
+        err?.response?.data?.message ||
+          'Failed to update email.',
+        'error'
+      );
       throw err;
     }
   };
 
-  const handleUpdateSocialLinksSubmit = async (updatedLinks: SocialLinks) => {
-    setSocialLinks(updatedLinks);
-    addToast('Social media links updated successfully locally.', 'success');
+  // Update social links through backend API
+  const handleUpdateSocialLinksSubmit = async (
+    updatedLinks: SocialLinks
+  ) => {
+    try {
+      await handleUpdateSocialLinks(updatedLinks);
+
+      addToast(
+        'Social media links updated successfully.',
+        'success'
+      );
+    } catch (err: any) {
+      addToast(
+        err?.response?.data?.message ||
+          'Failed to update social links.',
+        'error'
+      );
+      throw err;
+    }
   };
 
-  const handleAddProjectSubmit = async (newProjData: AddProjectPayload) => {
+  const handleAddProjectSubmit = async (
+    newProjData: AddProjectPayload
+  ) => {
     try {
       if (!newProjData.screenshotFile) {
-        addToast('Project thumbnail image is required.', 'error');
+        addToast(
+          'Project thumbnail image is required.',
+          'error'
+        );
         return;
       }
 
-      // Collect skill IDs from backend skills, auto-creating missing ones if needed
+      // Collect skill IDs from backend skills,
+      // auto-creating missing ones if needed
       const skillIds: string[] = [];
+
       for (const tech of newProjData.technologies) {
         let matched = skills.find(
-          (s) => s.name.toUpperCase() === tech.trim().toUpperCase()
+          (s) =>
+            s.name.toUpperCase() ===
+            tech.trim().toUpperCase()
         );
+
         if (!matched) {
           try {
-            const res = await handleCreateSkill(tech.trim());
+            const res = await handleCreateSkill(
+              tech.trim()
+            );
+
             if (res?.skill?._id) {
               matched = res.skill;
             }
@@ -209,6 +289,7 @@ export const AdminDashboard: React.FC = () => {
             // Skill might already exist or validation error
           }
         }
+
         if (matched?._id) {
           skillIds.push(matched._id);
         }
@@ -223,9 +304,16 @@ export const AdminDashboard: React.FC = () => {
         skillIds,
       });
 
-      addToast(`Project "${newProjData.title}" created successfully.`, 'success');
+      addToast(
+        `Project "${newProjData.title}" created successfully.`,
+        'success'
+      );
     } catch (err: any) {
-      addToast(err?.response?.data?.message || 'Failed to create project.', 'error');
+      addToast(
+        err?.response?.data?.message ||
+          'Failed to create project.',
+        'error'
+      );
       throw err;
     }
   };
@@ -236,9 +324,11 @@ export const AdminDashboard: React.FC = () => {
     } catch (err) {
       console.error('Logout error:', err);
     }
+
     if (handleLogout) {
       handleLogout();
     }
+
     navigate('/admin/login');
   };
 
@@ -269,8 +359,11 @@ export const AdminDashboard: React.FC = () => {
                   ace.exe // admin
                 </h1>
               </div>
+
               <p className="text-[11px] text-neutral-500 font-mono">
-                {user?.email ? `Signed in as ${user.email}` : 'Authenticated Administrator'}
+                {user?.email
+                  ? `Signed in as ${user.email}`
+                  : 'Authenticated Administrator'}
               </p>
             </div>
           </div>
@@ -294,7 +387,7 @@ export const AdminDashboard: React.FC = () => {
           </div>
         </header>
 
-        {/* Dashboard Sections in wireframe order */}
+        {/* Dashboard Sections */}
         <div className="space-y-5 sm:space-y-6 flex-1">
           {/* Section A: Profile Name Management */}
           <ProfileNameSection
@@ -320,13 +413,20 @@ export const AdminDashboard: React.FC = () => {
             skills={skills.map((s) => s.name)}
             onAddSkill={handleAddSkillSubmit}
             onRequestDeleteSkill={(skill) =>
-              setDeleteTarget({ type: 'skill', name: skill })
+              setDeleteTarget({
+                type: 'skill',
+                name: skill,
+              })
             }
           />
 
           {/* Section E: Resume Management */}
           <ResumeManager
-            currentResumeName={profile?.resume ? profile.resume.split('/').pop() : undefined}
+            currentResumeName={
+              profile?.resume
+                ? profile.resume.split('/').pop()
+                : undefined
+            }
             onUpdate={handleUpdateResumeSubmit}
           />
 
@@ -339,20 +439,31 @@ export const AdminDashboard: React.FC = () => {
 
           {/* Section G: Social Media Links Management */}
           <SocialLinksManager
-            currentLinks={socialLinks}
+            currentLinks={{
+              linkedin: profile?.socialLinks?.linkedin ?? '',
+              instagram: profile?.socialLinks?.instagram ?? '',
+              github: profile?.socialLinks?.github ?? '',
+              x: profile?.socialLinks?.twitter ?? '',
+            }}
             onUpdate={handleUpdateSocialLinksSubmit}
           />
 
-          {/* Section H: Project Management (Add Form + All Projects List) */}
+          {/* Section H: Project Management */}
           <section
             aria-label="Project Management"
             className="w-full rounded-2xl sm:rounded-3xl border border-white/20 bg-transparent p-5 sm:p-7 transition-colors hover:border-white/30 space-y-6"
           >
-            <ProjectForm onAddProject={handleAddProjectSubmit} />
+            <ProjectForm
+              onAddProject={handleAddProjectSubmit}
+            />
+
             <ProjectList
               projects={projects}
               onRequestDelete={(project) =>
-                setDeleteTarget({ type: 'project', project })
+                setDeleteTarget({
+                  type: 'project',
+                  project,
+                })
               }
             />
           </section>
@@ -387,7 +498,10 @@ export const AdminDashboard: React.FC = () => {
       />
 
       {/* Global Toast Notifications */}
-      <Toast toasts={toasts} onDismiss={removeToast} />
+      <Toast
+        toasts={toasts}
+        onDismiss={removeToast}
+      />
     </main>
   );
 };
