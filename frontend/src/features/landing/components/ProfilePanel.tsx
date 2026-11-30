@@ -1,8 +1,11 @@
+
 import React from 'react';
 import { Sparkles, Mail, FileDown } from 'lucide-react';
 import ThemeToggle from './ThemeToggle';
 
-const GithubIcon: React.FC<{ className?: string }> = ({ className = 'w-3.5 h-3.5' }) => (
+const GithubIcon: React.FC<{ className?: string }> = ({
+  className = 'w-3.5 h-3.5',
+}) => (
   <svg
     className={className}
     viewBox="0 0 24 24"
@@ -17,7 +20,9 @@ const GithubIcon: React.FC<{ className?: string }> = ({ className = 'w-3.5 h-3.5
   </svg>
 );
 
-const LinkedinIcon: React.FC<{ className?: string }> = ({ className = 'w-3.5 h-3.5' }) => (
+const LinkedinIcon: React.FC<{ className?: string }> = ({
+  className = 'w-3.5 h-3.5',
+}) => (
   <svg
     className={className}
     viewBox="0 0 24 24"
@@ -38,6 +43,8 @@ interface ProfilePanelProps {
   name?: string;
   avatarUrl?: string;
   resumeUrl?: string;
+  githubUrl?: string;
+  linkedinUrl?: string;
   onToggleTheme: () => void;
   onAskAi?: () => void;
   onGetInTouch?: () => void;
@@ -49,6 +56,8 @@ export const ProfilePanel: React.FC<ProfilePanelProps> = ({
   name,
   avatarUrl,
   resumeUrl,
+  githubUrl,
+  linkedinUrl,
   onToggleTheme,
   onAskAi,
   onGetInTouch,
@@ -56,10 +65,19 @@ export const ProfilePanel: React.FC<ProfilePanelProps> = ({
 }) => {
   const isDark = theme === 'dark';
 
-  const borderColor = isDark ? 'border-white/20' : 'border-black/20';
-  const borderHover = isDark ? 'hover:border-white' : 'hover:border-black';
+  const borderColor = isDark
+    ? 'border-white/20'
+    : 'border-black/20';
+
+  const borderHover = isDark
+    ? 'hover:border-white'
+    : 'hover:border-black';
+
   const textColor = isDark ? 'text-white' : 'text-black';
-  const subTextColor = isDark ? 'text-neutral-400' : 'text-neutral-600';
+
+  const subTextColor = isDark
+    ? 'text-neutral-400'
+    : 'text-neutral-600';
 
   const handleResumeDownload = () => {
     if (resumeUrl) {
@@ -81,39 +99,49 @@ export const ProfilePanel: React.FC<ProfilePanelProps> = ({
     <aside
       className={`flex flex-col items-center text-center p-4 sm:p-6 w-full max-w-sm sm:max-w-md md:max-w-none shrink-0 ${className}`}
     >
-      {/* Avatar Container: Square with rounded corners and Theme Toggle badge */}
+      {/* Avatar Container */}
       <div className="relative mb-4">
         <div
           className={`w-40 h-40 sm:w-36 sm:h-36 rounded-2xl border ${borderColor} p-1.5 flex items-center justify-center overflow-hidden transition-colors duration-300`}
         >
           <img
-            src={avatarUrl || "/ace.png"}
-            alt={name || "Ashish Tiwari"}
+            src={avatarUrl || '/ace.png'}
+            alt={name || 'Ashish Tiwari'}
             className="w-full h-full object-cover rounded-xl select-none"
             onError={(e) => {
-              // Fallback to stylized SVG avatar if image fails to load
               const target = e.currentTarget;
               target.style.display = 'none';
+
               const parent = target.parentElement;
-              if (parent && !parent.querySelector('.avatar-fallback')) {
+
+              if (
+                parent &&
+                !parent.querySelector('.avatar-fallback')
+              ) {
                 const fallback = document.createElement('div');
+
                 fallback.className =
                   'avatar-fallback w-full h-full rounded-xl flex items-center justify-center font-mono font-bold text-xl uppercase';
+
                 fallback.innerText = (name || 'AT')
                   .split(' ')
                   .map((w) => w[0])
                   .join('')
                   .slice(0, 2)
                   .toUpperCase();
+
                 parent.appendChild(fallback);
               }
             }}
           />
         </div>
 
-        {/* Theme Toggle positioned at bottom-right of avatar square */}
+        {/* Theme Toggle */}
         <div className="absolute -bottom-1 -right-1 z-10">
-          <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+          <ThemeToggle
+            theme={theme}
+            onToggle={onToggleTheme}
+          />
         </div>
       </div>
 
@@ -124,27 +152,35 @@ export const ProfilePanel: React.FC<ProfilePanelProps> = ({
         >
           {name || 'Ashish Tiwari'}
         </h1>
-        <p className={`text-xs ${subTextColor} font-mono tracking-widest mt-1 uppercase`}>
+
+        <p
+          className={`text-xs ${subTextColor} font-mono tracking-widest mt-1 uppercase`}
+        >
           Full-Stack Developer
         </p>
       </div>
 
       {/* Action Buttons */}
       <div className="w-full space-y-2.5">
-        {/* Ask AI Button */}
-
+        {/* Ask AI */}
         <button
           type="button"
           onClick={handleAskAi}
           className={`relative overflow-hidden w-full py-2.5 px-4 rounded-xl border ${borderColor} ${borderHover} bg-transparent ${textColor} text-xs uppercase tracking-wider font-medium flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer active:scale-[0.99]`}
         >
-          <span className={`shine-effect ${theme === 'light' ? 'shine-light' : 'shine-dark'}`} />
+          <span
+            className={`shine-effect ${
+              theme === 'light'
+                ? 'shine-light'
+                : 'shine-dark'
+            }`}
+          />
+
           <Sparkles className="w-3.5 h-3.5 opacity-70" />
           <span>Ask AI</span>
         </button>
 
-
-        {/* Get in Touch Button */}
+        {/* Get in Touch */}
         <button
           type="button"
           onClick={handleGetInTouch}
@@ -154,7 +190,7 @@ export const ProfilePanel: React.FC<ProfilePanelProps> = ({
           <span>Get in touch</span>
         </button>
 
-        {/* Get Resume Button: visible directly below 'Get in touch' on both desktop and mobile */}
+        {/* Get Resume */}
         <button
           type="button"
           onClick={handleResumeDownload}
@@ -164,10 +200,10 @@ export const ProfilePanel: React.FC<ProfilePanelProps> = ({
           <span>Get Resume</span>
         </button>
 
-        {/* GitHub & LinkedIn side by side */}
+        {/* GitHub & LinkedIn */}
         <div className="flex items-center gap-2 pt-1 w-full">
           <a
-            href="https://github.com/Ashish2k04"
+            href={githubUrl || 'https://github.com/Ashish2k04'}
             target="_blank"
             rel="noopener noreferrer"
             className={`flex-1 py-2 px-3 rounded-xl border ${borderColor} ${borderHover} bg-transparent ${textColor} text-[11px] uppercase tracking-wider font-medium flex items-center justify-center gap-1.5 transition-all duration-200 cursor-pointer active:scale-[0.99]`}
@@ -177,7 +213,10 @@ export const ProfilePanel: React.FC<ProfilePanelProps> = ({
           </a>
 
           <a
-            href="https://linkedin.com/in/ashish2k04"
+            href={
+              linkedinUrl ||
+              'https://linkedin.com/in/ashish2k04'
+            }
             target="_blank"
             rel="noopener noreferrer"
             className={`flex-1 py-2 px-3 rounded-xl border ${borderColor} ${borderHover} bg-transparent ${textColor} text-[11px] uppercase tracking-wider font-medium flex items-center justify-center gap-1.5 transition-all duration-200 cursor-pointer active:scale-[0.99]`}
