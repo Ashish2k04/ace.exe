@@ -13,11 +13,16 @@ import cors from 'cors';
 const app = express();
 app.use(express.json());
 app.use(cookieParser());
-app.use(cors({
-  origin: 'https://ace-exe-mu.vercel.app',
-  credentials: true,
-  methods: ['GET', 'POST', 'PATCH', 'DELETE'],
-}));
+app.use(
+  cors({
+    origin: [
+      "https://heyace.space",
+      "https://www.heyace.space",
+      "https://ace-exe-mu.vercel.app",
+    ],
+    credentials: true,
+  })
+);
 app.use(morgan("dev"));
 
 app.use("/api/auth", authRouter);
