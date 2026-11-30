@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { X, CheckCircle2 } from 'lucide-react';
 
@@ -5,6 +6,9 @@ interface ContactModalProps {
   theme: 'dark' | 'light';
   isOpen: boolean;
   onClose: () => void;
+  linkedinUrl?: string;
+  xUrl?: string;
+  instagramUrl?: string;
 }
 
 interface FormState {
@@ -61,7 +65,14 @@ const InstagramIcon: React.FC<{ className?: string }> = ({ className = 'w-4 h-4'
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export const ContactModal: React.FC<ContactModalProps> = ({ theme, isOpen, onClose }) => {
+export const ContactModal: React.FC<ContactModalProps> = ({
+  theme,
+  isOpen,
+  onClose,
+  linkedinUrl,
+  xUrl,
+  instagramUrl,
+}) => {
   const isDark = theme === 'dark';
   const modalRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
@@ -72,6 +83,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({ theme, isOpen, onClo
   const drawStars = useCallback(() => {
     const canvas = starCanvasRef.current;
     if (!canvas) return;
+
     const parent = canvas.parentElement;
     if (!parent) return;
 
@@ -101,9 +113,12 @@ export const ContactModal: React.FC<ContactModalProps> = ({ theme, isOpen, onClo
 
   useEffect(() => {
     if (!isOpen) return;
+
     drawStars();
+
     const timer = setTimeout(drawStars, 120);
     window.addEventListener('resize', drawStars);
+
     return () => {
       clearTimeout(timer);
       window.removeEventListener('resize', drawStars);
@@ -128,28 +143,38 @@ export const ContactModal: React.FC<ContactModalProps> = ({ theme, isOpen, onClo
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   // Validate a single field
-  const validateField = (field: keyof FormState, value: string): string | undefined => {
+  const validateField = (
+    field: keyof FormState,
+    value: string
+  ): string | undefined => {
     const trimmed = value.trim();
+
     if (field === 'name') {
       if (!trimmed) return 'Name is required';
       if (trimmed.length < 2) return 'Name must be at least 2 characters';
       if (trimmed.length > 80) return 'Name cannot exceed 80 characters';
     }
+
     if (field === 'email') {
       if (!trimmed) return 'Email is required';
-      if (!EMAIL_REGEX.test(trimmed)) return 'Please enter a valid email address';
+      if (!EMAIL_REGEX.test(trimmed)) {
+        return 'Please enter a valid email address';
+      }
     }
+
     if (field === 'message') {
       if (!trimmed) return 'Message is required';
       if (trimmed.length < 10) return 'Message must be at least 10 characters';
       if (trimmed.length > 1000) return 'Message cannot exceed 1000 characters';
     }
+
     return undefined;
   };
 
   // Validate entire form
   const validateForm = (data: FormState): FormErrors => {
     const newErrors: FormErrors = {};
+
     const nameErr = validateField('name', data.name);
     if (nameErr) newErrors.name = nameErr;
 
@@ -162,7 +187,9 @@ export const ContactModal: React.FC<ContactModalProps> = ({ theme, isOpen, onClo
     return newErrors;
   };
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
     const { name, value } = e.target;
     const key = name as keyof FormState;
 
@@ -183,11 +210,14 @@ export const ContactModal: React.FC<ContactModalProps> = ({ theme, isOpen, onClo
     }
   };
 
-  const handleBlur = (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleBlur = (
+    e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
     const { name, value } = e.target;
     const key = name as keyof FormState;
 
     setTouched((prev) => ({ ...prev, [key]: true }));
+
     const fieldError = validateField(key, value);
     setErrors((prev) => ({ ...prev, [key]: fieldError }));
   };
@@ -224,18 +254,25 @@ export const ContactModal: React.FC<ContactModalProps> = ({ theme, isOpen, onClo
         body: payload,
       });
 
-      const result: { success: boolean; message?: string } = await response.json();
+      const result: { success: boolean; message?: string } =
+        await response.json();
 
       if (!response.ok || !result.success) {
-        throw new Error(result.message || 'Unable to send your message. Please try again.');
+        throw new Error(
+          result.message || 'Unable to send your message. Please try again.'
+        );
       }
 
-      setSuccessMessage('Message sent successfully! Thanks for reaching out.');
+      setSuccessMessage(
+        'Message sent successfully! Thanks for reaching out.'
+      );
+
       setFormData({ name: '', email: '', message: '' });
       setTouched({});
       setErrors({});
     } catch (error) {
       console.error('Contact form submission failed:', error);
+
       setSubmitError(
         error instanceof Error
           ? error.message
@@ -268,11 +305,15 @@ export const ContactModal: React.FC<ContactModalProps> = ({ theme, isOpen, onClo
 
       // Trap focus inside modal
       if (e.key === 'Tab' && modalRef.current) {
-        const focusableElements = modalRef.current.querySelectorAll<HTMLElement>(
-          'button, [href], input, textarea, [tabindex]:not([tabindex="-1"])'
-        );
+        const focusableElements =
+          modalRef.current.querySelectorAll<HTMLElement>(
+            'button, [href], input, textarea, [tabindex]:not([tabindex="-1"])'
+          );
+
         const focusable = Array.from(focusableElements).filter(
-          (el) => !el.hasAttribute('disabled') && el.getAttribute('aria-hidden') !== 'true'
+          (el) =>
+            !el.hasAttribute('disabled') &&
+            el.getAttribute('aria-hidden') !== 'true'
         );
 
         if (focusable.length === 0) return;
@@ -299,6 +340,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({ theme, isOpen, onClo
     return () => {
       document.body.style.overflow = originalOverflow;
       window.removeEventListener('keydown', handleKeyDown);
+
       // Return focus to previously active element (the Get in Touch button)
       previousActiveElementRef.current?.focus();
     };
@@ -309,7 +351,9 @@ export const ContactModal: React.FC<ContactModalProps> = ({ theme, isOpen, onClo
   const borderColor = isDark ? 'border-white/20' : 'border-black/20';
   const textColor = isDark ? 'text-white' : 'text-black';
   const subTextColor = isDark ? 'text-neutral-400' : 'text-neutral-600';
-  const modalBg = isDark ? 'bg-neutral-950/95 backdrop-blur-xl' : 'bg-white/95 backdrop-blur-xl';
+  const modalBg = isDark
+    ? 'bg-neutral-950/95 backdrop-blur-xl'
+    : 'bg-white/95 backdrop-blur-xl';
   const inputBg = isDark ? 'bg-white/[0.03]' : 'bg-black/[0.02]';
 
   return (
@@ -343,189 +387,224 @@ export const ContactModal: React.FC<ContactModalProps> = ({ theme, isOpen, onClo
             Get in Touch with Ashish Tiwari
           </h2>
 
-        {/* Top Prominent CLOSE Button */}
-        <button
-          ref={closeButtonRef}
-          type="button"
-          onClick={onClose}
-          className="w-full py-2 px-4 mb-4 rounded-xl border border-red-500/60 hover:border-red-400 bg-red-600 hover:bg-red-500 text-white text-xs font-mono uppercase tracking-widest font-semibold flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer active:scale-[0.99] shadow-md shadow-red-600/20"
-          aria-label="Close modal"
-        >
-          <X className="w-3.5 h-3.5" />
-          <span>CLOSE</span>
-        </button>
-
-        {/* Form Confirmation UI */}
-        {successMessage && (
-          <div
-            className={`mb-4 p-3 rounded-xl border ${
-              isDark
-                ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
-                : 'border-emerald-600/30 bg-emerald-50 text-emerald-800'
-            } text-xs flex items-center gap-2`}
-            role="status"
-          >
-            <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400" />
-            <span className="leading-snug">{successMessage}</span>
-          </div>
-        )}
-
-        {submitError && (
-          <div
-            className="mb-4 p-3 rounded-xl border border-red-500/30 bg-red-500/10 text-red-300 text-xs"
-            role="alert"
-          >
-            {submitError}
-          </div>
-        )}
-
-        {/* Contact Form */}
-        <form onSubmit={handleSubmit} noValidate className="space-y-3">
-          {/* Name Field */}
-          <div>
-            <label htmlFor="contact-name" className="sr-only">
-              Your Name
-            </label>
-            <input
-              id="contact-name"
-              name="name"
-              type="text"
-              required
-              autoComplete="name"
-              value={formData.name}
-              onChange={handleChange}
-              onBlur={handleBlur}
-              placeholder="Your Good Name..."
-              aria-invalid={!!touched.name && !!errors.name}
-              aria-describedby={touched.name && errors.name ? 'contact-name-error' : undefined}
-              className={`w-full px-3.5 py-2.5 rounded-xl border ${
-                touched.name && errors.name
-                  ? 'border-red-500/80 focus:border-red-500'
-                  : `${borderColor} focus:border-current`
-              } ${inputBg} text-xs sm:text-sm ${textColor} placeholder:${subTextColor} outline-none transition-colors duration-200`}
-            />
-            {touched.name && errors.name && (
-              <p id="contact-name-error" className="mt-1 text-[11px] text-red-400 font-mono" role="alert">
-                {errors.name}
-              </p>
-            )}
-          </div>
-
-          {/* Email Field */}
-          <div>
-            <label htmlFor="contact-email" className="sr-only">
-              Your Email
-            </label>
-            <input
-              id="contact-email"
-              name="email"
-              type="email"
-              required
-              autoComplete="email"
-              value={formData.email}
-              onChange={handleChange}
-              onBlur={handleBlur}
-              placeholder="Your Email Please..."
-              aria-invalid={!!touched.email && !!errors.email}
-              aria-describedby={touched.email && errors.email ? 'contact-email-error' : undefined}
-              className={`w-full px-3.5 py-2.5 rounded-xl border ${
-                touched.email && errors.email
-                  ? 'border-red-500/80 focus:border-red-500'
-                  : `${borderColor} focus:border-current`
-              } ${inputBg} text-xs sm:text-sm ${textColor} placeholder:${subTextColor} outline-none transition-colors duration-200`}
-            />
-            {touched.email && errors.email && (
-              <p id="contact-email-error" className="mt-1 text-[11px] text-red-400 font-mono" role="alert">
-                {errors.email}
-              </p>
-            )}
-          </div>
-
-          {/* Message Field */}
-          <div>
-            <label htmlFor="contact-message" className="sr-only">
-              Your Message
-            </label>
-            <textarea
-              id="contact-message"
-              name="message"
-              rows={4}
-              required
-              value={formData.message}
-              onChange={handleChange}
-              onBlur={handleBlur}
-              placeholder="Your Message Please..."
-              aria-invalid={!!touched.message && !!errors.message}
-              aria-describedby={touched.message && errors.message ? 'contact-message-error' : undefined}
-              className={`w-full px-3.5 py-2.5 rounded-xl border ${
-                touched.message && errors.message
-                  ? 'border-red-500/80 focus:border-red-500'
-                  : `${borderColor} focus:border-current`
-              } ${inputBg} text-xs sm:text-sm ${textColor} placeholder:${subTextColor} outline-none transition-colors duration-200 resize-none`}
-            />
-            {touched.message && errors.message && (
-              <p id="contact-message-error" className="mt-1 text-[11px] text-red-400 font-mono" role="alert">
-                {errors.message}
-              </p>
-            )}
-          </div>
-
-          {/* Submit Button */}
+          {/* Top Prominent CLOSE Button */}
           <button
-            type="submit"
-            disabled={isSubmitting}
-            className={`relative overflow-hidden w-full py-2.5 px-4 rounded-xl border ${borderColor} hover:border-current bg-transparent ${textColor} text-xs uppercase tracking-widest font-semibold flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed`}
+            ref={closeButtonRef}
+            type="button"
+            onClick={onClose}
+            className="w-full py-2 px-4 mb-4 rounded-xl border border-red-500/60 hover:border-red-400 bg-red-600 hover:bg-red-500 text-white text-xs font-mono uppercase tracking-widest font-semibold flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer active:scale-[0.99] shadow-md shadow-red-600/20"
+            aria-label="Close modal"
           >
-            <span className={`shine-effect ${theme === 'light' ? 'shine-light' : 'shine-dark'}`} />
-            <span>{isSubmitting ? 'SENDING...' : 'SUBMIT'}</span>
+            <X className="w-3.5 h-3.5" />
+            <span>CLOSE</span>
           </button>
-        </form>
 
-        {/* OTHER OPTIONS Divider */}
-        <div className="relative flex items-center justify-center my-4">
-          <div className={`border-t ${borderColor} w-full`} />
-          <span
-            className={`absolute px-2.5 ${modalBg} text-[10px] font-mono uppercase tracking-widest ${subTextColor}`}
-          >
-            OTHER OPTIONS
-          </span>
-        </div>
+          {/* Form Confirmation UI */}
+          {successMessage && (
+            <div
+              className={`mb-4 p-3 rounded-xl border ${
+                isDark
+                  ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
+                  : 'border-emerald-600/30 bg-emerald-50 text-emerald-800'
+              } text-xs flex items-center gap-2`}
+              role="status"
+            >
+              <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400" />
+              <span className="leading-snug">{successMessage}</span>
+            </div>
+          )}
 
-        {/* Social Icons Row */}
-        <div className="flex items-center justify-center gap-3 pt-0.5">
-          {/* LinkedIn */}
-          <a
-            href="https://linkedin.com/in/ashish2k04"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="LinkedIn Profile"
-            className={`w-9 h-9 rounded-xl border ${borderColor} hover:border-current flex items-center justify-center ${textColor} transition-all duration-200 cursor-pointer active:scale-95`}
-          >
-            <LinkedinIcon className="w-4 h-4 opacity-80 hover:opacity-100" />
-          </a>
+          {submitError && (
+            <div
+              className="mb-4 p-3 rounded-xl border border-red-500/30 bg-red-500/10 text-red-300 text-xs"
+              role="alert"
+            >
+              {submitError}
+            </div>
+          )}
 
-          {/* X / Twitter */}
-          <a
-            href="https://x.com/alienx_js"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="X (Twitter) Profile"
-            className={`w-9 h-9 rounded-xl border ${borderColor} hover:border-current flex items-center justify-center ${textColor} transition-all duration-200 cursor-pointer active:scale-95`}
-          >
-            <XTwitterIcon className="w-3.5 h-3.5 opacity-80 hover:opacity-100" />
-          </a>
+          {/* Contact Form */}
+          <form onSubmit={handleSubmit} noValidate className="space-y-3">
+            {/* Name Field */}
+            <div>
+              <label htmlFor="contact-name" className="sr-only">
+                Your Name
+              </label>
 
-          {/* Instagram */}
-          <a
-            href="https://www.instagram.com/alienx.js/"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Instagram Profile"
-            className={`w-9 h-9 rounded-xl border ${borderColor} hover:border-current flex items-center justify-center ${textColor} transition-all duration-200 cursor-pointer active:scale-95`}
-          >
-            <InstagramIcon className="w-4 h-4 opacity-80 hover:opacity-100" />
-          </a>
-        </div>
+              <input
+                id="contact-name"
+                name="name"
+                type="text"
+                required
+                autoComplete="name"
+                value={formData.name}
+                onChange={handleChange}
+                onBlur={handleBlur}
+                placeholder="Your Good Name..."
+                aria-invalid={!!touched.name && !!errors.name}
+                aria-describedby={
+                  touched.name && errors.name
+                    ? 'contact-name-error'
+                    : undefined
+                }
+                className={`w-full px-3.5 py-2.5 rounded-xl border ${
+                  touched.name && errors.name
+                    ? 'border-red-500/80 focus:border-red-500'
+                    : `${borderColor} focus:border-current`
+                } ${inputBg} text-xs sm:text-sm ${textColor} placeholder:${subTextColor} outline-none transition-colors duration-200`}
+              />
+
+              {touched.name && errors.name && (
+                <p
+                  id="contact-name-error"
+                  className="mt-1 text-[11px] text-red-400 font-mono"
+                  role="alert"
+                >
+                  {errors.name}
+                </p>
+              )}
+            </div>
+
+            {/* Email Field */}
+            <div>
+              <label htmlFor="contact-email" className="sr-only">
+                Your Email
+              </label>
+
+              <input
+                id="contact-email"
+                name="email"
+                type="email"
+                required
+                autoComplete="email"
+                value={formData.email}
+                onChange={handleChange}
+                onBlur={handleBlur}
+                placeholder="Your Email Please..."
+                aria-invalid={!!touched.email && !!errors.email}
+                aria-describedby={
+                  touched.email && errors.email
+                    ? 'contact-email-error'
+                    : undefined
+                }
+                className={`w-full px-3.5 py-2.5 rounded-xl border ${
+                  touched.email && errors.email
+                    ? 'border-red-500/80 focus:border-red-500'
+                    : `${borderColor} focus:border-current`
+                } ${inputBg} text-xs sm:text-sm ${textColor} placeholder:${subTextColor} outline-none transition-colors duration-200`}
+              />
+
+              {touched.email && errors.email && (
+                <p
+                  id="contact-email-error"
+                  className="mt-1 text-[11px] text-red-400 font-mono"
+                  role="alert"
+                >
+                  {errors.email}
+                </p>
+              )}
+            </div>
+
+            {/* Message Field */}
+            <div>
+              <label htmlFor="contact-message" className="sr-only">
+                Your Message
+              </label>
+
+              <textarea
+                id="contact-message"
+                name="message"
+                rows={4}
+                required
+                value={formData.message}
+                onChange={handleChange}
+                onBlur={handleBlur}
+                placeholder="Your Message Please..."
+                aria-invalid={!!touched.message && !!errors.message}
+                aria-describedby={
+                  touched.message && errors.message
+                    ? 'contact-message-error'
+                    : undefined
+                }
+                className={`w-full px-3.5 py-2.5 rounded-xl border ${
+                  touched.message && errors.message
+                    ? 'border-red-500/80 focus:border-red-500'
+                    : `${borderColor} focus:border-current`
+                } ${inputBg} text-xs sm:text-sm ${textColor} placeholder:${subTextColor} outline-none transition-colors duration-200 resize-none`}
+              />
+
+              {touched.message && errors.message && (
+                <p
+                  id="contact-message-error"
+                  className="mt-1 text-[11px] text-red-400 font-mono"
+                  role="alert"
+                >
+                  {errors.message}
+                </p>
+              )}
+            </div>
+
+            {/* Submit Button */}
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className={`relative overflow-hidden w-full py-2.5 px-4 rounded-xl border ${borderColor} hover:border-current bg-transparent ${textColor} text-xs uppercase tracking-widest font-semibold flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed`}
+            >
+              <span
+                className={`shine-effect ${
+                  theme === 'light' ? 'shine-light' : 'shine-dark'
+                }`}
+              />
+              <span>{isSubmitting ? 'SENDING...' : 'SUBMIT'}</span>
+            </button>
+          </form>
+
+          {/* OTHER OPTIONS Divider */}
+          <div className="relative flex items-center justify-center my-4">
+            <div className={`border-t ${borderColor} w-full`} />
+
+            <span
+              className={`absolute px-2.5 ${modalBg} text-[10px] font-mono uppercase tracking-widest ${subTextColor}`}
+            >
+              OTHER OPTIONS
+            </span>
+          </div>
+
+          {/* Social Icons Row */}
+          <div className="flex items-center justify-center gap-3 pt-0.5">
+            {/* LinkedIn */}
+            <a
+              href={linkedinUrl || 'https://linkedin.com/in/ashish2k04'}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="LinkedIn Profile"
+              className={`w-9 h-9 rounded-xl border ${borderColor} hover:border-current flex items-center justify-center ${textColor} transition-all duration-200 cursor-pointer active:scale-95`}
+            >
+              <LinkedinIcon className="w-4 h-4 opacity-80 hover:opacity-100" />
+            </a>
+
+            {/* X / Twitter */}
+            <a
+              href={xUrl || 'https://x.com/alienx_js'}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="X (Twitter) Profile"
+              className={`w-9 h-9 rounded-xl border ${borderColor} hover:border-current flex items-center justify-center ${textColor} transition-all duration-200 cursor-pointer active:scale-95`}
+            >
+              <XTwitterIcon className="w-3.5 h-3.5 opacity-80 hover:opacity-100" />
+            </a>
+
+            {/* Instagram */}
+            <a
+              href={instagramUrl || 'https://www.instagram.com/alienx.js/'}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Instagram Profile"
+              className={`w-9 h-9 rounded-xl border ${borderColor} hover:border-current flex items-center justify-center ${textColor} transition-all duration-200 cursor-pointer active:scale-95`}
+            >
+              <InstagramIcon className="w-4 h-4 opacity-80 hover:opacity-100" />
+            </a>
+          </div>
         </div>
       </div>
     </div>
