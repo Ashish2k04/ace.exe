@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router';
 import { ArrowLeft, AlertCircle } from 'lucide-react';
-import { getProjectBySlug } from '../data/projects';
+import { getProjectBySlug, type Project } from '../data/projects';
+import { getProjects } from '../../admin/api/admin.api';
 import ProjectPreview from '../components/ProjectPreview';
 import ProjectInfo from '../components/ProjectInfo';
 import StarField from '../../../components/StarField';
@@ -12,7 +13,44 @@ const THEME_STORAGE_KEY = 'ace_theme';
 
 export const ProjectDetailsPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
-  const project = slug ? getProjectBySlug(slug) : undefined;
+  const [project, setProject] = useState<Project | undefined>(() =>
+    slug ? getProjectBySlug(slug) : undefined
+  );
+
+  useEffect(() => {
+    if (!slug) return;
+    const staticProj = getProjectBySlug(slug);
+    if (staticProj) {
+      setProject(staticProj);
+      return;
+    }
+
+    getProjects()
+      .then((res) => {
+        if (Array.isArray(res?.projects)) {
+          const match = res.projects.find(
+            (p: any) =>
+              p._id === slug ||
+              p.title?.toLowerCase().replace(/[^a-z0-9]+/g, '-') === slug.toLowerCase()
+          );
+          if (match) {
+            setProject({
+              id: match._id,
+              title: match.title,
+              category: 'Project',
+              description: match.description,
+              technologies: Array.isArray(match.skills)
+                ? match.skills.map((s: any) => s.name)
+                : [],
+              imageUrl: match.thumbnail,
+              liveUrl: match.liveUrl,
+              githubUrl: match.githubUrl,
+            });
+          }
+        }
+      })
+      .catch(() => {});
+  }, [slug]);
 
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
     const saved = localStorage.getItem(THEME_STORAGE_KEY);
