@@ -8,11 +8,19 @@ const adminApi = axios.create({
 
 // ---------- Types ----------
 
+export interface SocialLinksData {
+  github: string;
+  linkedin: string;
+  instagram: string;
+  twitter: string;
+}
+
 export interface ProfileData {
   name: string;
   profileImage: string;
   about: string;
   resume?: string;
+  socialLinks?: SocialLinksData;
 }
 
 export interface SkillData {
@@ -77,6 +85,22 @@ export async function updateProfile(data: UpdateProfileInput) {
     formData
   );
 
+  return response.data;
+}
+
+// ---------- Social Links API ----------
+
+// Backend model uses "twitter", SocialLinksManager uses "x" — we map here.
+// Sends as JSON (no files) so express.json() parses it as an object, not a string.
+export async function updateSocialLinks(links: {
+  github: string;
+  linkedin: string;
+  instagram: string;
+  twitter: string;
+}) {
+  const response = await adminApi.patch("/user/updateProfile", {
+    socialLinks: links,
+  });
   return response.data;
 }
 
