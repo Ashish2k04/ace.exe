@@ -25,6 +25,18 @@ http:
         value:
           - C:\Users\iamfo\Downloads\GJAH020104682023_1_2023-07-11.pdf
         contentType: application/pdf
+      - name: socialLinks[github]
+        type: text
+        value: https://github.com/Ashish2k04
+      - name: socialLinks[linkedin]
+        type: text
+        value: https://linkedin.com/in/ashish2k04
+      - name: socialLinks[instagram]
+        type: text
+        value: https://www.instagram.com/ashish_tiwari_2k4/
+      - name: socialLinks[twitter]
+        type: text
+        value: https://x.com/alienx_js
   auth: inherit
 
 settings:
