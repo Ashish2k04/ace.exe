@@ -6,6 +6,5 @@ const echoApi = axios.create({
 
 export const askEcho = async (question: string) => {
     const response = await echoApi.post("/echo/chat", {question});
-    console.log(response.data);
     return response.data;
 }
