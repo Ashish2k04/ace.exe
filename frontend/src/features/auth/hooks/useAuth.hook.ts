@@ -22,6 +22,7 @@ export function useAuth () {
         try{
             const response = await login({email,password});
             setUser(response.user);
+            return response;
         }
         catch(error: unknown){
            console.log(error);
@@ -40,6 +41,7 @@ export function useAuth () {
         handleLogin,
         handleLogout,
         user,
-        loading
+        loading,
+        isAuthenticated: !!user
      }
 }
