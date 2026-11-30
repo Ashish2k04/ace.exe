@@ -4,7 +4,7 @@ import Admin from "../models/admin.model.js";
 import imagekitUpload, { deleteImage } from "../services/imagekit.service.js"
 
 async function createProfile(req: Request, res: Response, next: NextFunction) {
-      const {name, about} = req.body;
+      const {name, about, socialLinks} = req.body;
 
       try{
         const userId = (req as any).user.id;
@@ -59,7 +59,13 @@ async function createProfile(req: Request, res: Response, next: NextFunction) {
             profileImageFileId: uploadImg.fileId,
             about,
             resume: uploadResume.url,
-            resumeFileId: uploadResume.fileId
+            resumeFileId: uploadResume.fileId,
+            socialLinks: {
+                github: socialLinks.github,
+                linkedin: socialLinks.linkedin,
+                instagram: socialLinks.instagram,
+                twitter: socialLinks.twitter,
+            },
         });
 
          return res.status(201).json({
@@ -68,7 +74,8 @@ async function createProfile(req: Request, res: Response, next: NextFunction) {
             profileImageFileId: profile.profileImageFileId,
             about: profile.about,
             resume: profile.resume,
-            resumeFileId: profile.resumeFileId
+            resumeFileId: profile.resumeFileId,
+            socialLinks: profile.socialLinks
          })
       }
       catch(error){
