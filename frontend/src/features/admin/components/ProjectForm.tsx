@@ -166,6 +166,7 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({ onAddProject }) => {
       setLiveUrl('');
       setGithubUrl('');
       setDescription('');
+      setSkills([]);
       handleRemoveScreenshot();
       setErrors({});
     } catch {
