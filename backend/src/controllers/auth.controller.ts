@@ -10,7 +10,7 @@ async function sendTokenResponse(user: HydratedDocument<{ email: string; }>, res
       res.cookie("token", token, {
         httpOnly: true,
         secure: config.NODE_ENV === "production",
-        sameSite: "strict",
+        sameSite: "none",
         maxAge: 24 * 60 * 60 * 1000
       });
 
@@ -180,7 +180,7 @@ async function logout(req: Request, res: Response, next: NextFunction) {
        res.clearCookie("token", {
         httpOnly: true,
         secure: config.NODE_ENV === "production",
-        sameSite: "strict"
+        sameSite: "none"
        });
 
        return res.status(200).json({
