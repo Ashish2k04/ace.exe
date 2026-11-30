@@ -2,11 +2,13 @@ import React from 'react';
 
 interface AboutSectionProps {
   theme: 'dark' | 'light';
+  aboutText?: string;
   className?: string;
 }
 
 export const AboutSection: React.FC<AboutSectionProps> = ({
   theme,
+  aboutText,
   className = '',
 }) => {
   const isDark = theme === 'dark';
@@ -20,8 +22,8 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
       <p
         className={`text-sm sm:text-[15px] font-light leading-relaxed ${textColor} transition-colors duration-300`}
       >
-        I'm a Full-Stack Developer with a strong interest in backend engineering and building practical web applications. I work with React, TypeScript, Node.js, Express, and MongoDB, focusing on API development, authentication, and application architecture.
-        I'm constantly exploring system design, cloud technologies, and AI to build more reliable and scalable software.
+        {aboutText ||
+          "I'm a Full-Stack Developer with a strong interest in backend engineering and building practical web applications. I work with React, TypeScript, Node.js, Express, and MongoDB, focusing on API development, authentication, and application architecture. I'm constantly exploring system design, cloud technologies, and AI to build more reliable and scalable software."}
       </p>
     </section>
   );
