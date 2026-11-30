@@ -198,7 +198,8 @@ async function updateProfile(req: Request, res: Response, next: NextFunction) {
                 name: profile.name,
                 profileImage: profile.profileImage,
                 about: profile.about,
-                resume: profile.resume
+                resume: profile.resume,
+                socialLinks: profile.socialLinks
             }
         });
      }
