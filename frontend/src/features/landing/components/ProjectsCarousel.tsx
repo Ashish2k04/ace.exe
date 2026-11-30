@@ -5,11 +5,13 @@ import { PROJECTS, type Project } from '../../projects/data/projects';
 
 interface ProjectsCarouselProps {
   theme: 'dark' | 'light';
+  projects?: Project[];
   className?: string;
 }
 
 export const ProjectsCarousel: React.FC<ProjectsCarouselProps> = ({
   theme,
+  projects,
   className = '',
 }) => {
   const navigate = useNavigate();
@@ -23,13 +25,15 @@ export const ProjectsCarousel: React.FC<ProjectsCarouselProps> = ({
   const activeDotBg = isDark ? 'bg-white border-white' : 'bg-black border-black';
   const inactiveDotBorder = isDark ? 'border-white/30 hover:border-white' : 'border-black/30 hover:border-black';
 
-  const total = PROJECTS.length;
-  const prevIndex = (currentIndex - 1 + total) % total;
-  const nextIndex = (currentIndex + 1) % total;
+  const projectList = projects && projects.length > 0 ? projects : PROJECTS;
+  const total = projectList.length;
+  const safeIndex = total > 0 ? currentIndex % total : 0;
+  const prevIndex = (safeIndex - 1 + total) % total;
+  const nextIndex = (safeIndex + 1) % total;
 
-  const currentProject = PROJECTS[currentIndex];
-  const prevProject = PROJECTS[prevIndex];
-  const nextProject = PROJECTS[nextIndex];
+  const currentProject = projectList[safeIndex] || projectList[0];
+  const prevProject = projectList[prevIndex] || currentProject;
+  const nextProject = projectList[nextIndex] || currentProject;
 
   const handlePrev = () => {
     setCurrentIndex((prev) => (prev - 1 + total) % total);
@@ -122,7 +126,7 @@ export const ProjectsCarousel: React.FC<ProjectsCarouselProps> = ({
           {/* Card Top: Index indicator (Category heading removed) */}
           <div className="flex items-center justify-end mb-1.5">
             <span className={`text-[10px] font-mono ${subTextColor}`}>
-              0{currentIndex + 1} / 0{total}
+              {String(safeIndex + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
             </span>
           </div>
 
@@ -188,8 +192,8 @@ export const ProjectsCarousel: React.FC<ProjectsCarouselProps> = ({
 
         {/* Project Count Dots */}
         <div className="flex items-center gap-2">
-          {PROJECTS.map((_, idx) => {
-            const isActive = idx === currentIndex;
+          {projectList.map((_, idx) => {
+            const isActive = idx === safeIndex;
             return (
               <button
                 key={idx}
