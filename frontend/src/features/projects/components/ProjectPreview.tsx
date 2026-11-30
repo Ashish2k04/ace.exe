@@ -14,7 +14,6 @@ export const ProjectPreview: React.FC<ProjectPreviewProps> = ({ project, theme }
   const borderHover = isDark ? 'hover:border-white' : 'hover:border-black';
   const textColor = isDark ? 'text-white' : 'text-black';
   const previewBg = isDark ? 'bg-neutral-900/60' : 'bg-neutral-100/80';
-  const buttonBg = isDark ? 'bg-white/[0.03] hover:bg-white/[0.08]' : 'bg-black/[0.03] hover:bg-black/[0.08]';
 
   return (
     <div className="flex flex-col gap-4 w-full">
