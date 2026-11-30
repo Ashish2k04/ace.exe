@@ -101,7 +101,8 @@ async function getProfile(req: Request, res: Response, next: NextFunction) {
                  name: user.name,
                  profileImage: user.profileImage,
                  about: user.about,
-                 resume: user.resume
+                 resume: user.resume,
+                 socialLinks: user.socialLinks
                }
            })
        }
