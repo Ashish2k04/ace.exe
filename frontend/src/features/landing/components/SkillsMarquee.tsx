@@ -43,18 +43,25 @@ export const SkillsMarquee: React.FC<SkillsMarqueeProps> = ({
   const scrollLeftStart = useRef(0);
   const [isPaused, setIsPaused] = useState(false);
 
-  // Triple skills list for seamless infinite loop
   const activeSkills = skills && skills.length > 0 ? skills : SKILLS;
-  const displaySkills = [...activeSkills, ...activeSkills, ...activeSkills];
+  const isSeamless = activeSkills.length > 7;
+
+  // For seamless (>7 skills): triple the list so we can loop from middle.
+  // For few skills (<=7): just show them once; the animation will reset on scroll end.
+  const displaySkills = isSeamless
+    ? [...activeSkills, ...activeSkills, ...activeSkills]
+    : activeSkills;
 
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
 
-    // Start near the middle so scrolling in either direction has room
+    // For seamless mode, start from the middle copy
     const initScroll = () => {
-      if (container.scrollWidth > container.clientWidth) {
+      if (isSeamless && container.scrollWidth > container.clientWidth) {
         container.scrollLeft = container.scrollWidth / 3;
+      } else {
+        container.scrollLeft = 0;
       }
     };
     initScroll();
@@ -68,14 +75,21 @@ export const SkillsMarquee: React.FC<SkillsMarqueeProps> = ({
       lastTime = now;
 
       if (!isInteracting.current && container) {
-        // Moves content to the right (scrollLeft decreases)
         container.scrollLeft -= speed * delta;
 
-        // Reset to maintain infinite loop
-        if (container.scrollLeft <= 5) {
-          container.scrollLeft = container.scrollWidth / 3;
-        } else if (container.scrollLeft >= (2 * container.scrollWidth) / 3) {
-          container.scrollLeft = container.scrollWidth / 3;
+        if (isSeamless) {
+          // Seamless: jump back to middle when we hit the start or end
+          if (container.scrollLeft <= 5) {
+            container.scrollLeft = container.scrollWidth / 3;
+          } else if (container.scrollLeft >= (2 * container.scrollWidth) / 3) {
+            container.scrollLeft = container.scrollWidth / 3;
+          }
+        } else {
+          // Few skills: reset to start when fully scrolled past all items
+          const maxScroll = container.scrollWidth - container.clientWidth;
+          if (container.scrollLeft <= -container.clientWidth * 0.3 || container.scrollLeft < 0) {
+            container.scrollLeft = maxScroll;
+          }
         }
       }
 
@@ -87,7 +101,7 @@ export const SkillsMarquee: React.FC<SkillsMarqueeProps> = ({
     return () => {
       cancelAnimationFrame(animationFrameId);
     };
-  }, []);
+  }, [isSeamless]);
 
   // Mouse drag handlers for manual scrolling
   const handleMouseDown = (e: React.MouseEvent) => {
@@ -123,18 +137,16 @@ export const SkillsMarquee: React.FC<SkillsMarqueeProps> = ({
     >
       {/* Subtle edge fades for smooth marquee look */}
       <div
-        className={`pointer-events-none absolute left-0 top-0 bottom-0 w-8 z-10 transition-colors duration-300 ${
-          isDark
-            ? 'bg-gradient-to-r from-black via-black/60 to-transparent'
-            : 'bg-gradient-to-r from-white via-white/60 to-transparent'
-        }`}
+        className={`pointer-events-none absolute left-0 top-0 bottom-0 w-8 z-10 transition-colors duration-300 ${isDark
+          ? 'bg-gradient-to-r from-black via-black/60 to-transparent'
+          : 'bg-gradient-to-r from-white via-white/60 to-transparent'
+          }`}
       />
       <div
-        className={`pointer-events-none absolute right-0 top-0 bottom-0 w-8 z-10 transition-colors duration-300 ${
-          isDark
-            ? 'bg-gradient-to-l from-black via-black/60 to-transparent'
-            : 'bg-gradient-to-l from-white via-white/60 to-transparent'
-        }`}
+        className={`pointer-events-none absolute right-0 top-0 bottom-0 w-8 z-10 transition-colors duration-300 ${isDark
+          ? 'bg-gradient-to-l from-black via-black/60 to-transparent'
+          : 'bg-gradient-to-l from-white via-white/60 to-transparent'
+          }`}
       />
 
       {/* Marquee Track */}
@@ -156,9 +168,8 @@ export const SkillsMarquee: React.FC<SkillsMarqueeProps> = ({
           isInteracting.current = false;
           setIsPaused(false);
         }}
-        className={`flex items-center gap-2.5 overflow-x-auto select-none py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
-          isPaused ? 'cursor-grabbing' : 'cursor-grab'
-        }`}
+        className={`flex items-center gap-2.5 overflow-x-auto select-none py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${isPaused ? 'cursor-grabbing' : 'cursor-grab'
+          }`}
       >
         {displaySkills.map((skill, idx) => (
           <div
