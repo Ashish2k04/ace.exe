@@ -5,7 +5,7 @@ import StarField from '../../../components/StarField';
 import { SmoothCursor } from '@/components/ui/smooth-cursor';
 import { useAuth } from '../../auth/hooks/useAuth.hook';
 import { useAdmin } from '../hooks/useAdmin.hook';
-import { PROJECTS as INITIAL_PROJECTS, type Project } from '../../projects/data/projects';
+import type { AdminProject } from '../hooks/useAdmin.hook';
 
 // Admin Components
 import ProfileNameSection from '../components/ProfileNameSection';
@@ -75,7 +75,7 @@ export const AdminDashboard: React.FC = () => {
   // Confirm delete dialog state
   const [deleteTarget, setDeleteTarget] = useState<
     | { type: 'skill'; name: string }
-    | { type: 'project'; project: Project }
+    | { type: 'project'; project: AdminProject }
     | null
   >(null);
 
@@ -350,7 +350,7 @@ export const AdminDashboard: React.FC = () => {
           >
             <ProjectForm onAddProject={handleAddProjectSubmit} />
             <ProjectList
-              projects={projects.length > 0 ? (projects as any) : INITIAL_PROJECTS}
+              projects={projects}
               onRequestDelete={(project) =>
                 setDeleteTarget({ type: 'project', project })
               }
