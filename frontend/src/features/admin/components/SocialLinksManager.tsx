@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+
+import React, { useEffect, useState } from 'react';
 import { Share2, ExternalLink } from 'lucide-react';
 
 export interface SocialLinks {
@@ -8,7 +9,9 @@ export interface SocialLinks {
   x: string;
 }
 
-const LinkedinIcon: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
+const LinkedinIcon: React.FC<{ className?: string }> = ({
+  className = 'w-4 h-4',
+}) => (
   <svg
     className={className}
     viewBox="0 0 24 24"
@@ -25,13 +28,22 @@ const LinkedinIcon: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' 
   </svg>
 );
 
-const XTwitterIcon: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
-  <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+const XTwitterIcon: React.FC<{ className?: string }> = ({
+  className = 'w-4 h-4',
+}) => (
+  <svg
+    className={className}
+    viewBox="0 0 24 24"
+    fill="currentColor"
+    aria-hidden="true"
+  >
     <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
   </svg>
 );
 
-const InstagramIcon: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
+const InstagramIcon: React.FC<{ className?: string }> = ({
+  className = 'w-4 h-4',
+}) => (
   <svg
     className={className}
     viewBox="0 0 24 24"
@@ -48,7 +60,9 @@ const InstagramIcon: React.FC<{ className?: string }> = ({ className = 'w-4 h-4'
   </svg>
 );
 
-const GithubIcon: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
+const GithubIcon: React.FC<{ className?: string }> = ({
+  className = 'w-4 h-4',
+}) => (
   <svg
     className={className}
     viewBox="0 0 24 24"
@@ -74,44 +88,92 @@ export const SocialLinksManager: React.FC<SocialLinksManagerProps> = ({
   onUpdate,
 }) => {
   const [links, setLinks] = useState<SocialLinks>({
-    linkedin: currentLinks?.linkedin ?? 'https://linkedin.com/in/ashish2k04',
-    instagram: currentLinks?.instagram ?? 'https://www.instagram.com/alienx.js/',
-    github: currentLinks?.github ?? 'https://github.com/Ashish2k04',
-    x: currentLinks?.x ?? 'https://x.com/alienx_js',
+    linkedin: currentLinks?.linkedin ?? '',
+    instagram: currentLinks?.instagram ?? '',
+    github: currentLinks?.github ?? '',
+    x: currentLinks?.x ?? '',
   });
 
-  const [errors, setErrors] = useState<Partial<Record<keyof SocialLinks, string>>>({});
+  const [errors, setErrors] = useState<
+    Partial<Record<keyof SocialLinks, string>>
+  >({});
+
   const [isLoading, setIsLoading] = useState(false);
+
+  // Sync form when profile data arrives from backend
+  useEffect(() => {
+    setLinks({
+      linkedin: currentLinks?.linkedin ?? '',
+      instagram: currentLinks?.instagram ?? '',
+      github: currentLinks?.github ?? '',
+      x: currentLinks?.x ?? '',
+    });
+  }, [
+    currentLinks?.linkedin,
+    currentLinks?.instagram,
+    currentLinks?.github,
+    currentLinks?.x,
+  ]);
 
   const validateUrl = (url: string): string | null => {
     const trimmed = url.trim();
-    if (!trimmed) return null; // Optional if empty, or validate format if filled
+
+    // Social links are optional
+    if (!trimmed) return null;
+
     try {
-      const parsed = new URL(trimmed.startsWith('http://') || trimmed.startsWith('https://') ? trimmed : `https://${trimmed}`);
+      const parsed = new URL(
+        trimmed.startsWith('http://') ||
+          trimmed.startsWith('https://')
+          ? trimmed
+          : `https://${trimmed}`
+      );
+
       if (!parsed.hostname.includes('.')) {
         return 'Please enter a valid URL';
       }
+
       return null;
     } catch {
       return 'Please enter a valid URL';
     }
   };
 
-  const handleChange = (platform: keyof SocialLinks, value: string) => {
-    setLinks((prev) => ({ ...prev, [platform]: value }));
+  const handleChange = (
+    platform: keyof SocialLinks,
+    value: string
+  ) => {
+    setLinks((prev) => ({
+      ...prev,
+      [platform]: value,
+    }));
+
     if (errors[platform]) {
-      setErrors((prev) => ({ ...prev, [platform]: undefined }));
+      setErrors((prev) => ({
+        ...prev,
+        [platform]: undefined,
+      }));
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (
+    e: React.FormEvent
+  ) => {
     e.preventDefault();
 
-    const newErrors: Partial<Record<keyof SocialLinks, string>> = {};
-    (Object.keys(links) as Array<keyof SocialLinks>).forEach((platform) => {
-      const err = validateUrl(links[platform]);
-      if (err) newErrors[platform] = err;
-    });
+    const newErrors: Partial<
+      Record<keyof SocialLinks, string>
+    > = {};
+
+    (Object.keys(links) as Array<keyof SocialLinks>).forEach(
+      (platform) => {
+        const err = validateUrl(links[platform]);
+
+        if (err) {
+          newErrors[platform] = err;
+        }
+      }
+    );
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
@@ -129,7 +191,7 @@ export const SocialLinksManager: React.FC<SocialLinksManagerProps> = ({
         x: links.x.trim(),
       });
     } catch {
-      // error handled by parent if needed
+      // Parent component handles the API error toast
     } finally {
       setIsLoading(false);
     }
@@ -145,25 +207,33 @@ export const SocialLinksManager: React.FC<SocialLinksManagerProps> = ({
       id: 'linkedin',
       label: 'LinkedIn',
       placeholder: 'https://linkedin.com/in/username',
-      icon: <LinkedinIcon className="w-4 h-4 text-neutral-400" />,
+      icon: (
+        <LinkedinIcon className="w-4 h-4 text-neutral-400" />
+      ),
     },
     {
       id: 'instagram',
       label: 'Instagram',
       placeholder: 'https://instagram.com/username',
-      icon: <InstagramIcon className="w-4 h-4 text-neutral-400" />,
+      icon: (
+        <InstagramIcon className="w-4 h-4 text-neutral-400" />
+      ),
     },
     {
       id: 'github',
       label: 'GitHub',
       placeholder: 'https://github.com/username',
-      icon: <GithubIcon className="w-4 h-4 text-neutral-400" />,
+      icon: (
+        <GithubIcon className="w-4 h-4 text-neutral-400" />
+      ),
     },
     {
       id: 'x',
       label: 'X (Twitter)',
       placeholder: 'https://x.com/username',
-      icon: <XTwitterIcon className="w-4 h-4 text-neutral-400" />,
+      icon: (
+        <XTwitterIcon className="w-4 h-4 text-neutral-400" />
+      ),
     },
   ];
 
@@ -172,11 +242,16 @@ export const SocialLinksManager: React.FC<SocialLinksManagerProps> = ({
       aria-label="Social Media Links Management"
       className="w-full rounded-2xl sm:rounded-3xl border border-white/20 bg-transparent p-4 sm:p-6 transition-colors hover:border-white/30 space-y-4 sm:space-y-5"
     >
-      <form onSubmit={handleSubmit} noValidate className="space-y-4">
+      <form
+        onSubmit={handleSubmit}
+        noValidate
+        className="space-y-4"
+      >
         {/* Header row */}
         <div className="flex items-center justify-between gap-4 pb-2 border-b border-white/10">
           <div className="flex items-center gap-2">
             <Share2 className="w-4 h-4 text-neutral-400" />
+
             <h2 className="text-xs sm:text-sm font-semibold tracking-wider text-white uppercase font-mono">
               Social Media Links
             </h2>
@@ -193,52 +268,63 @@ export const SocialLinksManager: React.FC<SocialLinksManagerProps> = ({
 
         {/* 2x2 Grid of Inputs */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-          {platforms.map(({ id, label, placeholder, icon }) => (
-            <div key={id} className="space-y-1.5">
-              <div className="flex items-center justify-between">
-                <label
-                  htmlFor={`admin-social-${id}`}
-                  className="flex items-center gap-1.5 text-xs uppercase tracking-wider text-neutral-400 font-mono"
-                >
-                  {icon}
-                  <span>{label}</span>
-                </label>
-
-                {links[id] && (
-                  <a
-                    href={links[id].startsWith('http') ? links[id] : `https://${links[id]}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    title={`Test link to ${label}`}
-                    className="text-neutral-500 hover:text-white transition-colors"
+          {platforms.map(
+            ({ id, label, placeholder, icon }) => (
+              <div key={id} className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <label
+                    htmlFor={`admin-social-${id}`}
+                    className="flex items-center gap-1.5 text-xs uppercase tracking-wider text-neutral-400 font-mono"
                   >
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
+                    {icon}
+                    <span>{label}</span>
+                  </label>
+
+                  {links[id] && (
+                    <a
+                      href={
+                        links[id].startsWith('http')
+                          ? links[id]
+                          : `https://${links[id]}`
+                      }
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title={`Test link to ${label}`}
+                      className="text-neutral-500 hover:text-white transition-colors"
+                    >
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  )}
+                </div>
+
+                <div className="relative">
+                  <input
+                    id={`admin-social-${id}`}
+                    type="url"
+                    value={links[id]}
+                    onChange={(e) =>
+                      handleChange(id, e.target.value)
+                    }
+                    placeholder={placeholder}
+                    className={`w-full rounded-xl border ${
+                      errors[id]
+                        ? 'border-rose-500/80 focus:border-rose-500'
+                        : 'border-white/20 focus:border-white'
+                    } bg-transparent px-4 py-2.5 text-xs sm:text-sm text-white placeholder:text-neutral-500 font-mono outline-none transition-colors`}
+                  />
+                </div>
+
+                {errors[id] && (
+                  <p
+                    className="text-[11px] font-mono text-rose-400"
+                    role="alert"
+                  >
+                    {errors[id]}
+                  </p>
                 )}
               </div>
-
-              <div className="relative">
-                <input
-                  id={`admin-social-${id}`}
-                  type="url"
-                  value={links[id]}
-                  onChange={(e) => handleChange(id, e.target.value)}
-                  placeholder={placeholder}
-                  className={`w-full rounded-xl border ${
-                    errors[id]
-                      ? 'border-rose-500/80 focus:border-rose-500'
-                      : 'border-white/20 focus:border-white'
-                  } bg-transparent px-4 py-2.5 text-xs sm:text-sm text-white placeholder:text-neutral-500 font-mono outline-none transition-colors`}
-                />
-              </div>
-
-              {errors[id] && (
-                <p className="text-[11px] font-mono text-rose-400" role="alert">
-                  {errors[id]}
-                </p>
-              )}
-            </div>
-          ))}
+            )
+          )}
         </div>
       </form>
     </section>
