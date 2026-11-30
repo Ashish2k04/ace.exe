@@ -35,6 +35,9 @@ const LinkedinIcon: React.FC<{ className?: string }> = ({ className = 'w-3.5 h-3
 
 interface ProfilePanelProps {
   theme: 'dark' | 'light';
+  name?: string;
+  avatarUrl?: string;
+  resumeUrl?: string;
   onToggleTheme: () => void;
   onAskAi?: () => void;
   onGetInTouch?: () => void;
@@ -43,6 +46,9 @@ interface ProfilePanelProps {
 
 export const ProfilePanel: React.FC<ProfilePanelProps> = ({
   theme,
+  name,
+  avatarUrl,
+  resumeUrl,
   onToggleTheme,
   onAskAi,
   onGetInTouch,
@@ -56,8 +62,11 @@ export const ProfilePanel: React.FC<ProfilePanelProps> = ({
   const subTextColor = isDark ? 'text-neutral-400' : 'text-neutral-600';
 
   const handleResumeDownload = () => {
-    // Open resume or download placeholder
-    window.open('#resume', '_blank');
+    if (resumeUrl) {
+      window.open(resumeUrl, '_blank');
+    } else {
+      window.open('#resume', '_blank');
+    }
   };
 
   const handleGetInTouch = () => {
@@ -78,8 +87,8 @@ export const ProfilePanel: React.FC<ProfilePanelProps> = ({
           className={`w-40 h-40 sm:w-36 sm:h-36 rounded-2xl border ${borderColor} p-1.5 flex items-center justify-center overflow-hidden transition-colors duration-300`}
         >
           <img
-            src="/ace.png"
-            alt="Ashish Tiwari"
+            src={avatarUrl || "/ace.png"}
+            alt={name || "Ashish Tiwari"}
             className="w-full h-full object-cover rounded-xl select-none"
             onError={(e) => {
               // Fallback to stylized SVG avatar if image fails to load
@@ -90,7 +99,12 @@ export const ProfilePanel: React.FC<ProfilePanelProps> = ({
                 const fallback = document.createElement('div');
                 fallback.className =
                   'avatar-fallback w-full h-full rounded-xl flex items-center justify-center font-mono font-bold text-xl uppercase';
-                fallback.innerText = 'AT';
+                fallback.innerText = (name || 'AT')
+                  .split(' ')
+                  .map((w) => w[0])
+                  .join('')
+                  .slice(0, 2)
+                  .toUpperCase();
                 parent.appendChild(fallback);
               }
             }}
@@ -108,7 +122,7 @@ export const ProfilePanel: React.FC<ProfilePanelProps> = ({
         <h1
           className={`text-xl sm:text-2xl font-normal tracking-tight ${textColor} transition-colors duration-300`}
         >
-          Ashish Tiwari
+          {name || 'Ashish Tiwari'}
         </h1>
         <p className={`text-xs ${subTextColor} font-mono tracking-widest mt-1 uppercase`}>
           Full-Stack Developer
