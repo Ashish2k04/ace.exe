@@ -113,7 +113,7 @@ async function getProfile(req: Request, res: Response, next: NextFunction) {
 
 async function updateProfile(req: Request, res: Response, next: NextFunction) {
      try{
-        const {name, about} = req.body;
+        const {name, about, socialLinks} = req.body;
 
         const files = req.files as {
           [fieldname: string]: Express.Multer.File[];
@@ -122,7 +122,7 @@ async function updateProfile(req: Request, res: Response, next: NextFunction) {
         const profileImg = files?.profileImg?.[0];
         const resumeFile = files?.resume?.[0];
 
-        if(!name && !about && !profileImg && !resumeFile){
+        if(!name && !about && !socialLinks && !profileImg && !resumeFile){
             return res.status(400).json({
                 message: "At least one field is required to update.",
                 success: false
@@ -142,6 +142,7 @@ async function updateProfile(req: Request, res: Response, next: NextFunction) {
 
         if(name) updateData.name = name;
         if(about) updateData.about = about;
+        if(socialLinks) updateData.socialLinks = socialLinks;
 
         if(profileImg){
             const uploadImg = await imagekitUpload(profileImg.buffer, "admin_pfp", "/ace_exe/admin");
