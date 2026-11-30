@@ -122,6 +122,8 @@ const LandingPage: React.FC = () => {
             name={profile?.name}
             avatarUrl={profile?.profileImage}
             resumeUrl={profile?.resume}
+            githubUrl={profile?.socialLinks?.github}
+            linkedinUrl={profile?.socialLinks?.linkedin}
             onToggleTheme={toggleTheme}
             onAskAi={() => setIsChatOpen(true)}
             onGetInTouch={() => setIsContactOpen(true)}
