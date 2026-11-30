@@ -1,10 +1,10 @@
 import React from 'react';
 import { Trash2 } from 'lucide-react';
-import type { Project } from '../../projects/data/projects';
+import type { AdminProject } from '../hooks/useAdmin.hook';
 
 interface ProjectListProps {
-  projects: Project[];
-  onRequestDelete: (project: Project) => void;
+  projects: AdminProject[];
+  onRequestDelete: (project: AdminProject) => void;
 }
 
 export const ProjectList: React.FC<ProjectListProps> = ({ projects, onRequestDelete }) => {
