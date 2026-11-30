@@ -158,6 +158,9 @@ const LandingPage: React.FC = () => {
             theme={theme}
             isOpen={isContactOpen}
             onClose={() => setIsContactOpen(false)}
+            linkedinUrl={profile?.socialLinks?.linkedin}
+            xUrl={profile?.socialLinks?.twitter}
+            instagramUrl={profile?.socialLinks?.instagram}
           />
         )}
       </Suspense>
