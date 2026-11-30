@@ -13,6 +13,7 @@ import {
   updateEmail,
   resetPassword,
   logout,
+  updateSocialLinks,
 } from "../api/admin.api";
 
 import type {
@@ -280,6 +281,52 @@ export function useAdmin() {
     }
   };
 
+  // ---------- Social Links ----------
+
+  // SocialLinksManager uses key "x", backend model uses "twitter" — map here.
+  const handleUpdateSocialLinks = async (links: {
+    github: string;
+    linkedin: string;
+    instagram: string;
+    x: string;
+  }) => {
+    setLoading(true);
+    setError(null);
+
+    try {
+      const response = await updateSocialLinks({
+        github: links.github,
+        linkedin: links.linkedin,
+        instagram: links.instagram,
+        twitter: links.x,
+      });
+
+      // Reflect the updated social links locally so ProfilePanel shows new data instantly.
+      setProfile((prev) =>
+        prev
+          ? {
+              ...prev,
+              socialLinks: {
+                github: links.github,
+                linkedin: links.linkedin,
+                instagram: links.instagram,
+                twitter: links.x,
+              },
+            }
+          : prev
+      );
+
+      return response;
+    } catch (err: any) {
+      setError(
+        err?.response?.data?.message || "Failed to update social links."
+      );
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleLogout = async () => {
     try {
       await logout();
@@ -311,6 +358,7 @@ export function useAdmin() {
 
     handleUpdateEmail,
     handleResetPassword,
+    handleUpdateSocialLinks,
     handleLogout,
   };
 }
