@@ -35,12 +35,12 @@ app.get('/', (req: Request, res: Response) => {
   res.send('Hello, Welcome to ace.exe!');
 });
 
-app.get('*name', (req: Request, res: Response) => {
-  res.send(`Can't find ${req.originalUrl} on this server!`);
-});
-
 app.get("/health", (_req, res) => {
   res.status(200).send("ok");
+});
+
+app.get('*name', (req: Request, res: Response) => {
+  res.send(`Can't find ${req.originalUrl} on this server!`);
 });
 
 app.use(errorHandler);
