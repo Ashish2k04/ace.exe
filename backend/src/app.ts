@@ -1,10 +1,10 @@
 import express from 'express';
-import type {Request, Response} from 'express';
+import type { Request, Response } from 'express';
 import authRouter from './routes/auth.route.js';
 import profileRouter from './routes/profile.route.js';
 import cookieParser from 'cookie-parser';
 import morgan from "morgan";
-import {errorHandler} from './middlewares/error.middleware.js';
+import { errorHandler } from './middlewares/error.middleware.js';
 import skillRouter from './routes/skill.route.js';
 import projectRouter from './routes/project.route.js';
 import echoRouter from './routes/echo.route.js';
@@ -37,6 +37,10 @@ app.get('/', (req: Request, res: Response) => {
 
 app.get('*name', (req: Request, res: Response) => {
   res.send(`Can't find ${req.originalUrl} on this server!`);
+});
+
+app.get("/health", (_req, res) => {
+  res.status(200).send("ok");
 });
 
 app.use(errorHandler);
