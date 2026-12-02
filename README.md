@@ -4,9 +4,7 @@
 > profile, projects, a protected admin dashboard, a contact form, and
 > Echo AI.
 
-**Live:** [heyace.space](https://heyace.space)\
-**Repository:**
-[github.com/Ashish2k04/ace.exe](https://github.com/Ashish2k04/ace.exe)
+**Live:** (heyace.space)[https://heyace.space]
 
 ## Overview
 
