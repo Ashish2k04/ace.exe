@@ -4,16 +4,10 @@
 > profile, projects, a protected admin dashboard, a contact form, and
 > Echo AI.
 
-```{=html}
-<p align="center">
-```
-`<a href="https://heyace.space">`{=html}`<strong>`{=html}Live
-Portfolio`</strong>`{=html}`</a>`{=html} ·
-`<a href="https://github.com/Ashish2k04/ace.exe">`{=html}`<strong>`{=html}Source
-Code`</strong>`{=html}`</a>`{=html}
-```{=html}
-</p>
-```
+**Live:** [heyace.space](https://heyace.space)\
+**Repository:**
+[github.com/Ashish2k04/ace.exe](https://github.com/Ashish2k04/ace.exe)
+
 ## Overview
 
 **ace.exe** is my personal developer portfolio. It presents my profile,
@@ -488,10 +482,4 @@ backend.
 
 ------------------------------------------------------------------------
 
-```{=html}
-<p align="center">
-```
-Built with curiosity, code, and a little cosmic inspiration. ✦
-```{=html}
-</p>
-```
+*Built with curiosity, code, and a little cosmic inspiration.*
