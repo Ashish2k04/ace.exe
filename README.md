@@ -4,7 +4,7 @@
 > profile, projects, a protected admin dashboard, a contact form, and
 > Echo AI.
 
-**Live:** (heyace.space)[https://heyace.space]
+**Live:** [heyace.space](https://heyace.space)
 
 ## Overview
 
