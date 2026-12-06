@@ -1,8 +1,8 @@
-// import { Router } from "express";
-// import { chatWithEcho } from "../controllers/echo.controller.js";
+import { Router } from "express";
+import { chatWithEcho } from "../controllers/echo.controller.js";
 
-// const echoRouter = Router();
+const echoRouter = Router();
 
-// echoRouter.post("/chat", chatWithEcho);
+echoRouter.post("/chat", chatWithEcho);
 
-// export default echoRouter;
+export default echoRouter;
