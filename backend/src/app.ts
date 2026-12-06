@@ -19,6 +19,7 @@ app.use(
       "https://heyace.space",
       "https://www.heyace.space",
       "https://ace-exe-mu.vercel.app",
+      "http://localhost:5173"
     ],
     credentials: true,
   })
