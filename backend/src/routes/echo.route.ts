@@ -36,6 +36,7 @@ echoRouter.get("/test-cohere", async (_req, res) => {
 
         return res.status(response.status).json({
             status: response.status,
+            headers: Object.fromEntries(response.headers.entries()),
             response: data
         });
 
