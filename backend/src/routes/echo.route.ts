@@ -19,15 +19,16 @@ echoRouter.post("/chat", chatWithEcho);
 // Temporary Cohere direct API test
 echoRouter.get("/test-cohere", async (_req, res) => {
     try {
-        const response = await fetch("https://api.cohere.com/v1/chat", {
+        const response = await fetch("https://api.cohere.com/v1/embed", {
             method: "POST",
             headers: {
                 "Authorization": `Bearer ${config.COHERE_QUESTION_REWRITER_API_KEY}`,
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({
-                model: "command-r-plus-08-2024",
-                message: "Say hello in one sentence."
+                model: "embed-english-v3.0",
+                texts: ["Hello from Render"],
+                input_type: "search_query"
             })
         });
 
