@@ -28,13 +28,9 @@ if (!process.env.GROQ_API_KEY) {
     throw new Error("GROQ_API_KEY is missing in environment variables.");
 };
 
-if (!process.env.COHERE_EMBEDDING_API_KEY) {
-    throw new Error("COHERE_EMBEDDING_API_KEY is missing in environment variables.");
-};
-
-if (!process.env.COHERE_QUESTION_REWRITER_API_KEY) {
-    throw new Error("COHERE_QUESTION_REWRITER_API_KEY is missing in environment variables.");
-};
+if (!process.env.JINA_API_KEY) {
+    throw new Error("JINA_API_KEY is missing in environment variables.");
+}
 
 if (!process.env.GEMINI_API_KEY) {
     throw new Error("GEMINI_API_KEY is missing in environment variables.");
@@ -50,8 +46,7 @@ type Config = {
   readonly PINECONE_API_KEY: string;
   readonly PINECONE_INDEX_NAME: string;
   readonly GROQ_API_KEY: string;
-  readonly COHERE_EMBEDDING_API_KEY: string;
-  readonly COHERE_QUESTION_REWRITER_API_KEY: string;
+  readonly JINA_API_KEY: string;
   readonly GEMINI_API_KEY: string;
 };
 
@@ -65,7 +60,6 @@ export const config: Config = {
     PINECONE_API_KEY: String(process.env.PINECONE_API_KEY),
     PINECONE_INDEX_NAME: String(process.env.PINECONE_INDEX_NAME),
     GROQ_API_KEY: String(process.env.GROQ_API_KEY),
-    COHERE_EMBEDDING_API_KEY: String(process.env.COHERE_EMBEDDING_API_KEY),
-    COHERE_QUESTION_REWRITER_API_KEY: String(process.env.COHERE_QUESTION_REWRITER_API_KEY),
+    JINA_API_KEY: String(process.env.JINA_API_KEY),
     GEMINI_API_KEY: String(process.env.GEMINI_API_KEY)
 };
