@@ -1,12 +1,9 @@
 import { Router } from "express";
 import { chatWithEcho } from "../controllers/echo.controller.js";
-import OpenAI from "openai";
 
 const echoRouter = Router();
 
 echoRouter.post("/chat", chatWithEcho);
-
-
 
 echoRouter.get("/test-jina", async (_req, res) => {
     try {
