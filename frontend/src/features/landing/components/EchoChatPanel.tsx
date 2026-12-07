@@ -25,9 +25,7 @@ const loadSavedMessages = (): Message[] => {
     if (saved) {
       const parsed = JSON.parse(saved);
 
-      if (Array.isArray(parsed)) {
-        return parsed;
-      }
+      if (Array.isArray(parsed)) return parsed;
     }
   } catch (err) {
     console.error('Failed to load Echo chat messages:', err);
@@ -55,6 +53,9 @@ interface EchoChatPanelProps {
   onClose: () => void;
 }
 
+const MIN_PANEL_WIDTH = 420;
+const MAX_PANEL_WIDTH = 900;
+
 const EchoChatPanel: React.FC<EchoChatPanelProps> = ({
   theme,
   isOpen,
@@ -67,10 +68,15 @@ const EchoChatPanel: React.FC<EchoChatPanelProps> = ({
   const [messages, setMessages] = useState<Message[]>(loadSavedMessages);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [panelWidth, setPanelWidth] = useState(MIN_PANEL_WIDTH);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const starCanvasRef = useRef<HTMLCanvasElement>(null);
+
+  const resizeStartX = useRef(0);
+  const resizeStartWidth = useRef(MIN_PANEL_WIDTH);
+  const isResizing = useRef(false);
 
   const drawStars = useCallback(() => {
     const canvas = starCanvasRef.current;
@@ -121,6 +127,75 @@ const EchoChatPanel: React.FC<EchoChatPanelProps> = ({
       window.removeEventListener('resize', drawStars);
     };
   }, [isOpen, drawStars]);
+
+  useEffect(() => {
+    const handleWindowResize = () => {
+      setPanelWidth((current) => {
+        const maxWidth = Math.min(
+          MAX_PANEL_WIDTH,
+          window.innerWidth * 0.9
+        );
+
+        return Math.min(
+          Math.max(current, MIN_PANEL_WIDTH),
+          maxWidth
+        );
+      });
+    };
+
+    window.addEventListener('resize', handleWindowResize);
+
+    return () => {
+      window.removeEventListener('resize', handleWindowResize);
+    };
+  }, []);
+
+  const handleResizeStart = (
+    e: React.PointerEvent<HTMLDivElement>
+  ) => {
+    if (window.innerWidth < 640) return;
+
+    e.preventDefault();
+
+    resizeStartX.current = e.clientX;
+    resizeStartWidth.current = panelWidth;
+    isResizing.current = true;
+
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+
+  const handleResizeMove = (
+    e: React.PointerEvent<HTMLDivElement>
+  ) => {
+    if (!isResizing.current) return;
+
+    const delta = resizeStartX.current - e.clientX;
+
+    const maxWidth = Math.min(
+      MAX_PANEL_WIDTH,
+      window.innerWidth * 0.9
+    );
+
+    const newWidth = Math.min(
+      Math.max(
+        resizeStartWidth.current + delta,
+        MIN_PANEL_WIDTH
+      ),
+      maxWidth
+    );
+
+    setPanelWidth(newWidth);
+  };
+
+  const handleResizeEnd = (
+    e: React.PointerEvent<HTMLDivElement>
+  ) => {
+    isResizing.current = false;
+
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+  };
 
   const borderColor = isDark
     ? 'border-white/20'
@@ -180,15 +255,15 @@ const EchoChatPanel: React.FC<EchoChatPanelProps> = ({
   }, [messages, isLoading]);
 
   useEffect(() => {
-    if (isOpen) {
-      const timer = setTimeout(() => {
-        messagesEndRef.current?.scrollIntoView({
-          behavior: 'auto',
-        });
-      }, 50);
+    if (!isOpen) return;
 
-      return () => clearTimeout(timer);
-    }
+    const timer = setTimeout(() => {
+      messagesEndRef.current?.scrollIntoView({
+        behavior: 'auto',
+      });
+    }, 50);
+
+    return () => clearTimeout(timer);
   }, [isOpen]);
 
   const addMessage = (
@@ -277,7 +352,12 @@ const EchoChatPanel: React.FC<EchoChatPanelProps> = ({
       />
 
       <div
-        className={`fixed top-0 right-0 z-50 h-full w-full sm:w-[400px] md:w-[420px] flex flex-col ${panelBg} border-l ${borderColor} transition-transform duration-300 ease-out overflow-hidden ${
+        style={
+          {
+            '--echo-panel-width': `${panelWidth}px`,
+          } as React.CSSProperties
+        }
+        className={`fixed top-0 right-0 z-50 h-full w-full sm:w-[var(--echo-panel-width)] sm:max-w-[90vw] flex flex-col ${panelBg} border-l ${borderColor} transition-transform duration-300 ease-out overflow-hidden ${
           isOpen ? 'translate-x-0' : 'translate-x-full'
         }`}
       >
@@ -288,7 +368,23 @@ const EchoChatPanel: React.FC<EchoChatPanelProps> = ({
         />
 
         <div
-          className={`relative z-10 flex items-center justify-between px-5 py-4 border-b ${borderColor}`}
+          onPointerDown={handleResizeStart}
+          onPointerMove={handleResizeMove}
+          onPointerUp={handleResizeEnd}
+          onPointerCancel={handleResizeEnd}
+          className="hidden sm:flex absolute left-0 top-0 z-30 h-full w-2 cursor-ew-resize items-center justify-center group touch-none"
+        >
+          <div
+            className={`h-12 w-1 rounded-full transition-colors ${
+              isDark
+                ? 'bg-white/20 group-hover:bg-white/70'
+                : 'bg-black/20 group-hover:bg-black/70'
+            }`}
+          />
+        </div>
+
+        <div
+          className={`relative z-10 flex items-center justify-between px-5 py-4 border-b ${borderColor} shrink-0`}
         >
           <div className="flex items-center gap-2.5">
             <div
@@ -468,9 +564,7 @@ const EchoChatPanel: React.FC<EchoChatPanelProps> = ({
                             ),
 
                             hr: () => (
-                              <hr
-                                className={`my-3 ${tableBorder}`}
-                              />
+                              <hr className={`my-3 ${tableBorder}`} />
                             ),
 
                             table: ({ children }) => (
