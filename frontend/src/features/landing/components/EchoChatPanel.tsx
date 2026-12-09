@@ -384,42 +384,13 @@ const EchoChatPanel: React.FC<EchoChatPanelProps> = ({
         </div>
 
         <div
-          className={`relative z-10 flex items-center justify-between px-5 py-4 border-b ${borderColor} shrink-0`}
+          className={`relative z-10 flex items-center justify-end px-5 py-4 shrink-0`}
         >
-          <div className="flex items-center gap-2.5">
-            <div
-              className={`w-8 h-8 rounded-lg border ${
-                isDark ? 'border-white' : 'border-black'
-              } flex items-center justify-center`}
-            >
-              <img
-                src="/black-hole.svg"
-                alt="Echo Bot"
-                className={`w-4 h-4 object-contain ${
-                  isDark ? 'invert' : ''
-                }`}
-              />
-            </div>
-
-            <div>
-              <h2
-                className={`text-sm font-semibold tracking-wide ${textColor}`}
-              >
-                Echo
-              </h2>
-
-              <p
-                className={`text-[10px] font-mono uppercase tracking-widest ${subTextColor}`}
-              >
-                AI Assistant
-              </p>
-            </div>
-          </div>
 
           <button
             type="button"
             onClick={onClose}
-            className={`w-8 h-8 rounded-lg border ${borderColor} hover:border-current flex items-center justify-center ${textColor} transition-colors duration-200 cursor-pointer`}
+            className={`w-8 h-8 rounded-lg flex items-center justify-center ${textColor} hover:bg-white/10 transition-colors duration-200 cursor-pointer`}
           >
             <X className="w-4 h-4" />
           </button>
@@ -428,11 +399,6 @@ const EchoChatPanel: React.FC<EchoChatPanelProps> = ({
         <div className="relative z-10 flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-4 py-5 space-y-3 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
           {messages.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full gap-5">
-              <div
-                className={`w-14 h-14 rounded-2xl border ${
-                  isDark ? 'border-white' : 'border-black'
-                } flex items-center justify-center`}
-              >
                 <img
                   src="/black-hole.svg"
                   alt="Echo Bot"
@@ -440,7 +406,6 @@ const EchoChatPanel: React.FC<EchoChatPanelProps> = ({
                     isDark ? 'invert' : ''
                   }`}
                 />
-              </div>
 
               <div className="text-center space-y-1">
                 <p
@@ -695,7 +660,7 @@ const EchoChatPanel: React.FC<EchoChatPanelProps> = ({
         </div>
 
         <div
-          className={`relative z-10 shrink-0 px-4 pb-4 pt-2 border-t ${borderColor}`}
+          className={`relative z-10 shrink-0 px-4 pb-4 pt-2 `}
         >
           <div
             className={`flex items-center gap-2 rounded-xl border ${borderColor} px-3 py-2 transition-colors duration-200 focus-within:border-current bg-transparent`}
